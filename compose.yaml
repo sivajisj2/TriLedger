@@ -1,0 +1,70 @@
+name: triledger
+services:
+  postgres:
+    image: postgres:16.6-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-triledger}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+      POSTGRES_DB: ${POSTGRES_DB:-triledger}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-triledger}:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/${POSTGRES_DB:-triledger}
+      RUST_LOG: info
+    ports: ["${API_PORT:-8080}:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [private]
+
+  web:
+    build: ./frontend
+    environment: { API_URL: http://api:8080 }
+    ports: ["${WEB_PORT:-3000}:3000"]
+    depends_on: [api]
+    networks: [private]
+
+  besu-rpc-1:
+    image: hyperledger/besu:24.12.0
+    command: ["--data-path=/data", "--genesis-file=/config/genesis.json", "--rpc-http-enabled=true", "--rpc-http-host=0.0.0.0", "--rpc-http-port=8545", "--rpc-http-api=ETH,NET,WEB3,QBFT", "--host-allowlist=*"]
+    volumes: [besu-rpc-1-data:/data, ./deploy/besu/genesis.json:/config/genesis.json:ro]
+    networks: [private, evm]
+    profiles: [besu]
+
+  besu-validator-1:
+    image: hyperledger/besu:24.12.0
+    command: ["--data-path=/data", "--genesis-file=/config/genesis.json", "--p2p-port=30303", "--rpc-http-enabled=false"]
+    volumes: [besu-validator-1-data:/data, ./deploy/besu/genesis.json:/config/genesis.json:ro]
+    networks: [evm]
+    profiles: [besu]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes: [./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro, prometheus-data:/prometheus]
+    ports: ["9090:9090"]
+    networks: [private]
+    profiles: [observability]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3001:3000"]
+    volumes: [grafana-data:/var/lib/grafana]
+    networks: [private]
+    profiles: [observability]
+
+volumes:
+  postgres-data: {}
+  besu-rpc-1-data: {}
+  besu-validator-1-data: {}
+  prometheus-data: {}
+  grafana-data: {}
+networks:
+  private: { internal: true }
+  evm: { internal: true }

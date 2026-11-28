@@ -1,0 +1,60 @@
+Organizations:
+  - &IssuerMSP
+    Name: IssuerMSP
+    ID: IssuerMSP
+    MSPDir: crypto-config/peerOrganizations/issuer.triledger.test/msp
+  - &CustodianMSP
+    Name: CustodianMSP
+    ID: CustodianMSP
+    MSPDir: crypto-config/peerOrganizations/custodian.triledger.test/msp
+  - &SettlementMSP
+    Name: SettlementMSP
+    ID: SettlementMSP
+    MSPDir: crypto-config/peerOrganizations/settlement.triledger.test/msp
+  - &ComplianceMSP
+    Name: ComplianceMSP
+    ID: ComplianceMSP
+    MSPDir: crypto-config/peerOrganizations/compliance.triledger.test/msp
+Capabilities:
+  Channel: { V2_0: true }
+  Orderer: { V2_0: true }
+  Application: { V2_5: true }
+Application: &ApplicationDefaults
+  Organizations:
+    - *IssuerMSP
+    - *CustodianMSP
+    - *SettlementMSP
+    - *ComplianceMSP
+  Policies:
+    Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+    Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+    Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+    LifecycleEndorsement: { Type: ImplicitMeta, Rule: "MAJORITY Endorsement" }
+    Endorsement: { Type: ImplicitMeta, Rule: "MAJORITY Endorsement" }
+  Capabilities: { V2_5: true }
+Orderer: &OrdererDefaults
+  OrdererType: BFT
+  Addresses: [orderer0:7050, orderer1:7050, orderer2:7050, orderer3:7050]
+  BatchTimeout: 2s
+  BatchSize: { MaxMessageCount: 50, AbsoluteMaxBytes: 10 MB, PreferredMaxBytes: 2 MB }
+  Organizations: [*IssuerMSP, *CustodianMSP, *SettlementMSP, *ComplianceMSP]
+  EtcdRaft: { Consenters: [] }
+  SmartBFT:
+    Options: { RequestBatchMaxCount: 100, RequestBatchMaxBytes: 10485760, RequestBatchMaxInterval: 50ms, IncomingMessageBufferSize: 200, RequestPoolSize: 1000, RequestForwardTimeout: 2s, RequestComplainTimeout: 20s, RequestAutoRemoveTimeout: 3m, ViewChangeResendInterval: 5s, ViewChangeTimeout: 20s, LeaderHeartbeatTimeout: 1m, LeaderHeartbeatCount: 10 }
+  Policies:
+    Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+    Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+    Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+    BlockValidation: { Type: ImplicitMeta, Rule: "ANY Writers" }
+  Capabilities: { V2_0: true }
+Channel: &ChannelDefaults
+  Policies:
+    Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+    Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+    Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+  Capabilities: { V2_0: true }
+Profiles:
+  TriLedgerChannel:
+    Channel: { <<: *ChannelDefaults }
+    Orderer: { <<: *OrdererDefaults, Organizations: [*IssuerMSP, *CustodianMSP, *SettlementMSP, *ComplianceMSP] }
+    Application: { <<: *ApplicationDefaults }

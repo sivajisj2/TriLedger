@@ -1,0 +1,16 @@
+{
+  "config": {
+    "chainId": 1337,
+    "qbft": { "blockperiodseconds": 2, "epochlength": 30000, "requesttimeoutseconds": 4 },
+    "contractSizeLimit": 2147483647,
+    "zeroBaseFee": true
+  },
+  "nonce": "0x0",
+  "timestamp": "0x0",
+  "gasLimit": "0x1fffffffffffff",
+  "difficulty": "0x1",
+  "mixHash": "0x63746963616c2d62797465732d686173682d686173682d686173682d6861736821",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "alloc": {},
+  "extraData": "0x"
+}
