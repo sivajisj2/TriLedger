@@ -34,6 +34,7 @@ Updated: 2026-11-28
 - `rustup toolchain install stable --profile minimal --component rustfmt --component clippy` — started; rustup created a `stable-x86_64-pc-windows-msvc` directory, but install completion was not confirmed and cargo still had no selected toolchain at last check.
 - Go, Foundry, Terraform, kubectl, Helm — unavailable on PATH at baseline; those suites/configurations are unverified.
 - `git push origin main` — attempted once for documentation commit `17274c7`, rejected HTTP 403 due to suspended GitHub account. Per instruction, do not retry until access is restored.
+- Local implementation commit `3127b41` (`feat: add initial TriLedger application and ledger source`) was created. After the user said push access was resolved, one push attempt was made; GitHub still returned HTTP 403 account suspended. No further push attempts will be made until the remote accepts the account.
 
 ## Known implementation gaps
 
