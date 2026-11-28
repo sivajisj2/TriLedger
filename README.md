@@ -4,6 +4,12 @@
 
 > Development status: initial repository baseline. No running network, deployed application, test results, audit, or production deployment is claimed yet. All example institutions and assets are intended to be synthetic.
 
+## Dashboard preview
+
+Captured from the locally running production build. The page shows the current development UI and an empty state; metrics and ledger health are intentionally unpopulated because live Besu and Fabric integrations are not yet available.
+
+![TriLedger dashboard development preview](docs/screenshots/dashboard.png)
+
 ## Intended design
 
 TriLedger assigns distinct responsibilities to two permissioned ledgers:
